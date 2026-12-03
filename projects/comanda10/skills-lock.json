@@ -1,0 +1,5 @@
+{
+  "agent-browser": "vercel-labs/agent-browser:skills/agent-browser/SKILL.md",
+  "caveman": "juliusbrussee/caveman:skills/caveman/SKILL.md",
+  "using-superpowers": "obra/superpowers:skills/using-superpowers/SKILL.md"
+}
