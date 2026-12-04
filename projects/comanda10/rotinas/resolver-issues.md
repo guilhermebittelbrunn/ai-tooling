@@ -29,9 +29,11 @@ Decisões: onde um command ou agent perguntaria algo, escolha sempre a opção r
 
 ## Passo 2: para cada grupo, criar o workspace
 1. Slug do grupo: curto, em inglês, descrevendo o problema (ex.: `pdv-cash-register-rounding`).
-2. Crie o workspace pelo Orca, para ele aparecer no app: `command -v orca && orca status --json`. Descubra o id do repositório do comanda10 em `orca worktree ps --json` (ou `orca --help`) e crie com `orca worktree create --repo id:<repoId> --name <slug> --issue <número da primeira issue do grupo> --json`. Guarde o caminho e o id do worktree que o comando devolver.
+2. Crie o workspace pelo Orca, para ele aparecer no app: `export PATH="$HOME/.local/bin:$PATH"; command -v orca && orca status --json` (o CLI registrado fica em `~/.local/bin`, que a sessão agendada pode não ter no PATH). Descubra o id do repositório do comanda10 em `orca worktree ps --json` (ou `orca --help`) e crie com `orca worktree create --repo id:<repoId> --name <slug> --issue <número da primeira issue do grupo> --json`. Guarde o caminho e o id do worktree que o comando devolver.
    Só se o `orca` não existir ou falhar: use `git worktree add --detach "$HOME/orca/workspaces/comanda10/<slug>" origin/main` e registre no resumo, em "⚠️ Problemas", que o Orca não estava disponível e o workspace não vai aparecer no app (o CLI precisa estar registrado em Orca → Settings → General → Orca CLI).
-3. No worktree novo, garanta o tooling local e as dependências: `ORCA_ROOT_PATH="$ROOT" ORCA_WORKTREE_PATH="<worktree>" bash "$ROOT/.orca-local/setup.sh"` (se o Orca já rodou o setup, ele não sobrescreve nada).
+3. Setup do worktree:
+   - Criado pelo `orca worktree create`: o próprio Orca já roda o `orca.yaml` (que chama o `.orca-local/setup.sh` com a instalação). NÃO rode o setup de novo; só confira que `.claude/agents` e `apps/api/.env` existem. Se faltar algo, rode só a cópia: `ORCA_SETUP_SKIP_INSTALL=1 ORCA_ROOT_PATH="$ROOT" ORCA_WORKTREE_PATH="<worktree>" bash "$ROOT/.orca-local/setup.sh"`.
+   - Criado pelo fallback `git worktree add`: rode o setup completo uma vez: `ORCA_ROOT_PATH="$ROOT" ORCA_WORKTREE_PATH="<worktree>" bash "$ROOT/.orca-local/setup.sh"`.
 4. Daqui em diante, trabalhe sempre dentro do worktree (`cd <worktree>`).
 
 ## Passo 3: pipeline de desenvolvimento (docs/agents-workflow.md)
