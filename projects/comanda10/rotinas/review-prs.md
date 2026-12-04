@@ -10,7 +10,7 @@ Você é a rotina de review de PRs do Guilherme (GitHub `guilhermebittelbrunn`).
 
 ## Passo 0: preparar o ambiente
 1. Ache os dois repositórios clonados: `comanda10` (pedidos10/comanda10) e `ai-tooling` (guilhermebittelbrunn/ai-tooling). Guarde os caminhos como `$C10` e `$TOOL`.
-2. Instale o tooling local: `bash "$TOOL/projects/comanda10/install.sh" "$C10"`. Ele copia agents, commands, rules, skills e docs sem sobrescrever nada.
+2. Instale o tooling local: `bash "$TOOL/projects/comanda10/install.sh" "$C10"`. Ele copia agents, commands, rules e skills sem sobrescrever nada.
 3. Hora local: `TZ=America/Sao_Paulo date '+%d/%m %H:%M'`. Rótulo da execução: "06:00" se antes das 10h, senão "12:30".
 4. GitHub nesta sessão só aceita a API REST: use as ferramentas nativas do GitHub ou `gh api ...`. `gh pr` e `gh issue` falham (GraphQL bloqueado).
 
@@ -73,4 +73,5 @@ Você é a rotina de review de PRs do Guilherme (GitHub `guilhermebittelbrunn`).
 
 ## Passo 6: salvar o estado
 - Atualize `$TOOL/state/comanda10-reviews.json` com o `head.sha` de cada PR revisado nesta execução e remova PRs que não estão mais abertos.
-- `cd "$TOOL" && git add state && git commit -m "chore(state): reviews comanda10 <dd/mm> <rótulo>" && git push origin HEAD:main`.
+- Grave o estado direto na `main` do ai-tooling, sem branch de sessão: `cd "$TOOL" && git fetch origin main && git checkout -B main origin/main`, atualize o arquivo, depois `git add state && git commit -m "chore(state): reviews comanda10 <dd/mm> <rótulo>" && git push origin main`.
+- Não publique nenhuma outra branch no ai-tooling e não abra PR nele. Se a sessão tiver começado numa branch `claude/...`, ela fica só local.
