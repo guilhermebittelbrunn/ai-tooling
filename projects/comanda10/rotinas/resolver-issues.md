@@ -17,6 +17,8 @@ Decisões: onde um command ou agent perguntaria algo, escolha sempre a opção r
 2. Hora: `TZ=America/Sao_Paulo date`. Se for depois das 18:00 (execução de recuperação atrasada), não resolva nada: só mande ao canal de resumo "Rotina de issues pulada: disparou fora do horário (<hora>)" e encerre.
 3. `git fetch origin --prune`.
 4. `MAX_GRUPOS=2` e `MAX_ISSUES_POR_GRUPO=4`.
+5. Pré-checagem do banco de testes (antes de qualquer grupo): confira se o Postgres local responde (`docker ps` e o `.env` de `apps/api`; se o banco do `apps/api/docker-compose.db.yml` estiver parado, suba com `docker compose -f apps/api/docker-compose.db.yml up -d` e espere ficar saudável). Depois rode UM teste de integração qualquer na `$ROOT` (ex.: `cd apps/api && pnpm test:integration <um arquivo .test.ts pequeno>`). Se falhar aqui, na main, o problema é do ambiente: registre a mensagem de erro e siga a rotina sabendo que integração não vai rodar (não culpe a mudança).
+6. Pré-checagem de push: `git push --dry-run origin HEAD:refs/heads/claude-push-check` dentro de `$ROOT`. Se for bloqueado (permissão ou credencial), registre já no início e siga até o commit; o resumo explica o bloqueio.
 
 ## Passo 1: listar e agrupar
 1. `gh issue list --repo pedidos10/comanda10 --assignee guilhermebittelbrunn --state open --limit 50 --json number,title,body,labels,url,createdAt`.
@@ -37,9 +39,10 @@ Os slash commands são interativos, então orquestre os subagents na ordem do pi
 1. **analyze** → subagent `planejador-tarefa`. Entrada: título, corpo e link de cada issue do grupo (e o card do ClickUp, se alguma issue citar um). Pede um plano único que resolva todas as issues do grupo, em `docs/features/<slug>/analyze/plan.md` + `STATE.md`. Responda você mesmo as "Perguntas em aberto" com a opção recomendada e grave as respostas no plano.
 2. **develop** → subagent `desenvolvedor` (lê o plano, implementa, escreve `develop/handoff.md`).
 3. **review** → subagent `revisor-codigo` (revisa, corrige, cria a branch no padrão `project*/type/title`, escreve `review/review.md` e devolve o plano de commits). Execute os commits exatamente como ele propôs (um por app, pequenos, em inglês, `type(project): descrição`), respeitando o husky.
-4. **test** → subagent `analista-qa` (critérios de aceite + testes do fluxo afetado, inclusive integração e e2e, já que esta máquina tem `.env`, banco e apps).
+4. **test** → subagent `analista-qa` (critérios de aceite + testes do fluxo afetado, inclusive integração e e2e, já que esta máquina tem `.env`, banco e apps). Os grupos podem rodar em paralelo até aqui, mas a etapa de **integração/e2e roda um grupo por vez**: vários worktrees subindo schema, apps e portas ao mesmo tempo derrubam uns aos outros. Se a integração falhar ao iniciar o banco, compare com a pré-checagem do passo 0: se a main também falhou, é ambiente (não conta como tentativa); se a main passou, é a mudança.
 5. **Ciclo de correção:** se o `analista-qa` reportar falha (ou o `revisor-codigo` apontar bloqueante que não corrigiu), volte ao passo 2 (`desenvolvedor`) passando o relatório da falha como entrada e repita develop → review → test. No máximo 3 tentativas no total. Registre cada tentativa no `STATE.md`.
 6. **observe** → subagent `observador-tarefa` (gera as Observações para o card; só arquivo, não escreve no ClickUp).
+7. **Achados fora do escopo:** guarde à parte tudo que os agents encontrarem e que não pertence às issues do grupo (bug vizinho, issue que já parece corrigida em produção, risco em outra tela). Não corrija; liste no resumo (passo 7) com uma frase e o caminho do arquivo.
 
 Se depois de 3 tentativas os testes ainda falharem, siga para o PR mesmo assim (ele é draft) e marque o grupo como "⚠️ testes falhando" nas mensagens do Discord.
 
@@ -52,6 +55,8 @@ Se depois de 3 tentativas os testes ainda falharem, siga para o PR mesmo assim (
    Closes #124
    ```
 4. `gh pr create --repo pedidos10/comanda10 --draft --base main --head <branch> --title "<título>" --body-file <arquivo>`.
+
+Se o push ou a criação do PR forem bloqueados, NÃO contorne (nada de outro remoto, token ou API direta). Pule para o passo 5 mesmo assim, mandando a branch local, o caminho do worktree e os comandos exatos que faltam (`git push -u origin <branch>` e o `gh pr create ...`), para o Guilherme rodar à mão.
 
 ## Passo 5: mensagem no Discord (canal de issues)
 Embed por PR: `title` = título do PR, `url` = link do PR, `description` = o corpo do PR (com cada `#n` virando link para a issue) + uma linha `Tentativas: N/3 · Testes: ✅/⚠️`. `color` verde se os testes passaram, amarelo se não. Envie para `$DISCORD_WEBHOOK_ISSUES`.
@@ -72,7 +77,7 @@ PR     Issues            Tentativas  Testes  Mediate
 (fim do bloco)
 **PRs criados:** X · **Issues resolvidas:** Y · **Ficaram para a próxima:** Z
 ```
-Se algo falhou, uma linha "⚠️ Problemas:" no fim. Envie para `$DISCORD_WEBHOOK_RESUMO`.
+Depois da tabela: "🔎 Fora do escopo:" com os achados do passo 3.7 e as issues que parecem já resolvidas (para ele fechar). Se algo falhou, uma linha "⚠️ Problemas:" no fim, separando bloqueio de ambiente (banco, permissão de push) de falha da mudança. Envie para `$DISCORD_WEBHOOK_RESUMO`.
 
 ## Ao terminar
 Não remova os worktrees: o Guilherme abre os PRs neles (no Orca) para revisar.
