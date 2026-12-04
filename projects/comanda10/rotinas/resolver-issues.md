@@ -29,7 +29,8 @@ Decisões: onde um command ou agent perguntaria algo, escolha sempre a opção r
 
 ## Passo 2: para cada grupo, criar o workspace
 1. Slug do grupo: curto, em inglês, descrevendo o problema (ex.: `pdv-cash-register-rounding`).
-2. Se o CLI do Orca existir (`command -v orca`), crie o worktree por ele (`orca worktree create --help` para os argumentos; base `origin/main`, nome = slug), para o workspace aparecer no app. Senão: `git worktree add --detach "$HOME/comanda10-worktrees/<slug>" origin/main`.
+2. Crie o workspace pelo Orca, para ele aparecer no app: `command -v orca && orca status --json`. Descubra o id do repositório do comanda10 em `orca worktree ps --json` (ou `orca --help`) e crie com `orca worktree create --repo id:<repoId> --name <slug> --issue <número da primeira issue do grupo> --json`. Guarde o caminho e o id do worktree que o comando devolver.
+   Só se o `orca` não existir ou falhar: use `git worktree add --detach "$HOME/orca/workspaces/comanda10/<slug>" origin/main` e registre no resumo, em "⚠️ Problemas", que o Orca não estava disponível e o workspace não vai aparecer no app (o CLI precisa estar registrado em Orca → Settings → General → Orca CLI).
 3. No worktree novo, garanta o tooling local e as dependências: `ORCA_ROOT_PATH="$ROOT" ORCA_WORKTREE_PATH="<worktree>" bash "$ROOT/.orca-local/setup.sh"` (se o Orca já rodou o setup, ele não sobrescreve nada).
 4. Daqui em diante, trabalhe sempre dentro do worktree (`cd <worktree>`).
 
@@ -80,4 +81,4 @@ PR     Issues            Tentativas  Testes  Mediate
 Depois da tabela: "🔎 Fora do escopo:" com os achados do passo 3.7 e as issues que parecem já resolvidas (para ele fechar). Se algo falhou, uma linha "⚠️ Problemas:" no fim, separando bloqueio de ambiente (banco, permissão de push) de falha da mudança. Envie para `$DISCORD_WEBHOOK_RESUMO`.
 
 ## Ao terminar
-Não remova os worktrees: o Guilherme abre os PRs neles (no Orca) para revisar.
+Não remova os worktrees: o Guilherme abre os PRs neles no Orca para revisar. Se algum PR foi aberto mas o worktree não é do Orca, ele pode abrir pelo PR: `orca worktree create --repo id:<repoId> --name review-pr-<n> --pr <n>`.
