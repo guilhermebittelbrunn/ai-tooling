@@ -2,7 +2,7 @@
 
 Meu tooling de IA para o [Claude Code](https://claude.com/claude-code): agents, commands, rules, skills e rotinas agendadas, mantidos fora dos repositórios dos projetos e organizados por projeto.
 
-A ideia é ter um lugar só para o que eu uso no dia a dia com agents. O que serve para qualquer projeto fica em `generic/`. O que é especializado fica em `projects/<projeto>/`, no mesmo layout do repositório de destino, pronto para ser copiado para um checkout ou para um workspace novo (worktree, Orca, sessão na nuvem).
+A ideia é ter um lugar só para o que eu uso no dia a dia com agents. O que serve para qualquer projeto fica em `generic/`. O que é especializado fica em `projects/<projeto>/`, no mesmo layout do repositório de destino, pronto para ser copiado para um checkout ou para um workspace novo (worktree ou sessão na nuvem).
 
 ## Estrutura
 
@@ -46,7 +46,7 @@ As rotinas são prompts autocontidos: cada disparo começa uma sessão nova, sem
 | Rotina | Onde roda | Quando | O que faz |
 |---|---|---|---|
 | `review-prs.md` | Tarefa agendada na nuvem do Claude Code (repositórios do projeto + este) | 06:00 e 12:30 | Lista os PRs que pedem minha revisão, roda o agent `revisor-codigo` em modo só leitura com o diff contra a `main` e o card do ClickUp, manda um resumo por PR (com o `review.md` anexado) e uma tabela final no Discord |
-| `resolver-issues.md` | Tarefa local do Claude Code Desktop, na máquina | Manhã, dias úteis | Agrupa as issues atribuídas a mim (até 4 por grupo), cria um worktree por grupo, roda o pipeline analyze → develop → review → test → observe com até 3 tentativas, abre PR em draft com `Closes #n`, espera 10 min e roda o `/mediate` |
+| `resolver-issues.md` | Tarefa local do Claude Code Desktop, na máquina | Manhã, dias úteis | Agrupa as issues atribuídas a mim (até 4 por grupo), cria um worktree por grupo em `~/comanda10-worktrees`, roda o pipeline analyze → develop → review → test → observe com até 3 tentativas, abre PR em draft com `Closes #n`, espera 10 min e roda o `/mediate` |
 
 Os webhooks do Discord nunca ficam neste repositório. Na nuvem eles vão como variáveis de ambiente do ambiente da tarefa (`DISCORD_WEBHOOK_PR`, `DISCORD_WEBHOOK_ISSUES`, `DISCORD_WEBHOOK_RESUMO`). Na máquina, ficam num arquivo local fora do git.
 
