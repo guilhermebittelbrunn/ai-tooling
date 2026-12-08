@@ -33,7 +33,7 @@ Sem nenhum PR com conflito, não mande nada neste canal.
 
 ## Passo 4: resumo no Discord (canal de resumo)
 Sempre envie, mesmo sem PRs ou com erro. Uma mensagem com embeds:
-1. Embed principal, `color` `15105570` (laranja, cor própria do resumo de conflitos), `title` `🔀 Conflitos de PR · <dd/mm>`, quatro `fields` `inline: true` com o valor em negrito: `PRs abertos`, `Com conflito`, `Atrás da main` (sem conflito, mas com `behind_by` > 0), `Em dia`.
+1. Embed principal, `color` `15105570` (laranja, cor própria do resumo de conflitos), `title` `🔀 Conflitos de PR · <dd/mm>`, e os quatro contadores numa única linha na `description` (o Discord quebra linha depois de 3 fields inline, por isso não use fields aqui): `**<n>** PRs abertos  ·  **<n>** com conflito  ·  **<n>** atrás da main  ·  **<n>** em dia` ("atrás da main" conta os PRs sem conflito com `behind_by` > 0).
 2. Segundo embed, sempre separado:
    - Com conflito: `color` `15158332`, `title` `⚠️ Com conflito`, `description` com uma linha por PR: `[#<n>](link) · <título curto> · <dias> dias · <behind_by> atrás`.
    - Sem conflito: `color` `3066993`, `title` `✅ Nenhum PR com conflito`, sem descrição.

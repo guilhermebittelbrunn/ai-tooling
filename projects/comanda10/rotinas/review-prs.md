@@ -44,7 +44,7 @@ Você é a rotina de review de PRs do Guilherme (GitHub `guilhermebittelbrunn`).
 
 ## Passo 5: resumo no Discord (canal de resumo)
 Sempre envie, mesmo sem PRs ou com erro. Mande UMA mensagem com embeds (borda colorida), sem tabela em texto:
-1. Embed principal, `color` `10181046` (roxo, cor própria do resumo de PRs, diferente do resumo de issues), `title` `🔍 Review de PRs · <rótulo> · <dd/mm>`, com quatro `fields` `inline: true` e o valor em negrito: `Revisados`, `Aprovados`, `Pedem sua atenção`, `Sem mudanças`.
+1. Embed principal, `color` `10181046` (roxo, cor própria do resumo de PRs, diferente do resumo de issues), `title` `🔍 Review de PRs · <rótulo> · <dd/mm>`, e os quatro contadores numa única linha na `description` (o Discord quebra linha depois de 3 fields inline, por isso não use fields para eles): `**<n>** revisados  ·  **<n>** aprovados  ·  **<n>** pedem sua atenção  ·  **<n>** sem mudanças`.
    Depois, um field não-inline `PRs revisados` com uma linha por PR: `✅/⚠️ [#<n>](link) · <título curto> · <autor>`. Sem PRs na execução: o valor é "Nenhum PR aguardando sua revisão."
 2. Segundo embed, sempre separado do primeiro:
    - Se algum PR pede atenção: `color` `15158332` (vermelho), `title` `⚠️ Pedem sua atenção`, `description` com uma linha por PR: `[#<n>](link) · <o achado mais grave em uma frase>`.
