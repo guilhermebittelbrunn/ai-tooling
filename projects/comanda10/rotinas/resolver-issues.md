@@ -78,6 +78,10 @@ Para cada issue separada no passo 3.7:
 
 ## Passo 5: mensagem no Discord (canal de issues)
 Embed por PR: `title` = título do PR, `url` = link do PR, `description` = o corpo do PR exatamente como ficou no GitHub (cada `#n` vira link `[#n](https://github.com/pedidos10/comanda10/issues/n)`; o Discord não renderiza `##`, então troque `## Problema`/`## Resolução` por `**Problema**`/`**Resolução**`), `footer.text` = `Tentativas: N/3 · Testes: ✅/⚠️`. Até 4000 caracteres na descrição. `color` verde se os testes passaram, amarelo se não. Envie para `$DISCORD_WEBHOOK_ISSUES`.
+Logo abaixo da descrição, inclua um field `Detalhes da task` com o caminho permanente da pasta da feature (passo 5b), em bloco de código inline: `` `~/comanda10/docs/features/<slug>` `` (ali ficam plano, handoff, review, critérios de aceite, relatório de testes e prints do e2e).
+
+## Passo 5b: cópia permanente dos artefatos
+Para cada grupo (com PR ou não), copie a pasta `docs/features/<slug>` do worktree para `$ROOT/docs/features/<slug>`, sem apagar nada que já exista lá: `mkdir -p "$ROOT/docs/features" && rsync -a "<worktree>/docs/features/<slug>/" "$ROOT/docs/features/<slug>/"`. Confira que o número de arquivos bate (`find ... -type f | wc -l` nos dois lados). Repita a cópia no fim do passo 6 se o `/mediate` gerar arquivos novos. É esse caminho que vai na mensagem do Discord e no field `Detalhes da task`.
 
 ## Passo 6: mediate depois de 10 minutos
 1. Depois de abrir TODOS os PRs do dia, espere 10 minutos uma única vez (ex.: `sleep 300` duas vezes), para dar tempo do review automático (`claude-review.yml`) e de comentários.
