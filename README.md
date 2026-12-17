@@ -8,21 +8,31 @@ A ideia é ter um lugar só para o que eu uso no dia a dia com agents. O que ser
 
 ```
 ai-tooling/
-├── generic/
-│   ├── scripts/
-│   │   └── discord-send.sh       # envia mensagem (com anexos) para um webhook do Discord
-│   └── skills/                   # skills que servem para qualquer projeto
+├── generic/                      # pipeline de agentes para qualquer repositório (preset do agent-board)
+│   ├── .claude/
+│   │   ├── agents/               # planejador, desenvolvedor, revisor, QA, observador, mediador, estrategista
+│   │   ├── commands/             # /spec, /analyze, /develop, /review, /test, /observe, /mediate, /cycle, /adapt-pipeline...
+│   │   ├── rules/                # modo board, commits e branches, comentários, escrita
+│   │   ├── hooks/                # bloqueia commit e push em branch protegida
+│   │   ├── scripts/              # check-skill-refs.py: toda skill citada existe, todo bloco de stack fecha
+│   │   ├── cycle-policy.md
+│   │   └── settings.json
+│   ├── .kanban/                  # modelo do board.yml e do setup.sh do ambiente de nuvem
+│   ├── docs/                     # review-checklist, feature-analysis-guide, TASK-PIPELINE
+│   ├── specs/                    # esqueleto do backlog de specs
+│   ├── skills/                   # skills próprias (spec-audit, write-tests, new-crud, new-api-route, i18n-sync)
+│   ├── skills-lock.json          # skills de terceiros, fixadas por commit na origem
+│   ├── scripts/                  # fetch-skills.py, discord-send.sh
+│   ├── CLAUDE.pipeline.md        # seção que entra no CLAUDE.md do repositório
+│   ├── manifest.yml              # o que vai para o repositório alvo e como (lido pelo agent-board)
+│   └── install.sh
 ├── projects/
+│   ├── agent-board/              # o mesmo pipeline com a stack do agent-board escrita nos agents
 │   └── comanda10/
-│       ├── .claude/
-│       │   ├── agents/           # planejador, desenvolvedor, revisor, QA, observador, mediador de PR...
-│       │   ├── commands/         # /analyze, /develop, /review, /test, /observe, /mediate...
-│       │   └── rules/            # commits e branches, comentários, megabrain, tablet
-│       ├── rotinas/
-│       │   ├── review-prs.md     # rotina agendada na nuvem: review dos PRs que pedem minha revisão
-│       │   └── resolver-issues.md# rotina local: resolve as issues atribuídas a mim e abre PRs em draft
-│       ├── skills-lock.json      # skills de terceiros usadas pelos agents (baixadas da origem)
-│       └── install.sh            # copia tudo para um checkout do projeto
+│       ├── .claude/              # agents, commands e rules do comanda10
+│       ├── rotinas/              # rotinas agendadas
+│       ├── skills-lock.json
+│       └── install.sh
 └── state/                        # estado das rotinas (ex.: último commit revisado por PR)
 ```
 
@@ -30,14 +40,43 @@ ai-tooling/
 
 ```bash
 git clone https://github.com/guilhermebittelbrunn/ai-tooling
+bash ai-tooling/generic/install.sh ~/meu-projeto        # pipeline genérico
+bash ai-tooling/projects/agent-board/install.sh ~/agent-board
 bash ai-tooling/projects/comanda10/install.sh ~/comanda10
 ```
 
-O `install.sh`:
+Os `install.sh`:
 
-- copia `.claude/agents`, `.claude/commands`, `.claude/rules` e as skills de `generic/skills` para o checkout;
-- nunca sobrescreve um arquivo que já existe (o que veio da branch ou foi editado localmente vence);
-- baixa as skills de terceiros listadas em `skills-lock.json` direto do repositório de origem.
+- copiam `.claude`, `docs` e o que mais a pasta tiver para o checkout;
+- nunca sobrescrevem um arquivo que já existe (o que veio da branch ou foi editado localmente vence);
+- baixam as skills de terceiros do `skills-lock.json` direto do repositório de origem.
+
+## Pipeline genérico e adaptação
+
+`generic/` é o pipeline do agent-board sem a stack dele. O processo, os papéis, os formatos dos artefatos e as
+skills que cada agent usa são os mesmos. O que depende da stack (gates, slice de referência, regras de ouro,
+design system, escopos de commit) fica entre `<!-- stack:begin <id> -->` e `<!-- stack:end <id> -->`, com uma
+instrução de descoberta que funciona sozinha.
+
+Depois de instalar, rode `/adapt-pipeline` no repositório. Ele lê o código e reescreve só esses blocos e as skills
+de stack (`write-tests`, `new-crud`, `new-api-route`, `i18n-sync`), sem tirar nenhuma skill que os agents citam.
+`projects/agent-board/` é o resultado dessa adaptação para o próprio agent-board.
+
+O agent-board usa `generic/manifest.yml` para preparar um repositório pela tela de Novo board: gera o
+`board.yml`, abre uma PR com o pipeline e dispara o `/adapt-pipeline` na branch da PR.
+
+## Skills
+
+As skills de terceiros não são redistribuídas aqui: o `generic/skills-lock.json` guarda repositório, caminho e
+commit de cada uma, e o `generic/scripts/fetch-skills.py` baixa a pasta da skill naquele commit, com a licença.
+As próprias ficam em `generic/skills/` (genéricas) ou em `projects/<projeto>/.claude/skills/`.
+
+Para conferir o pipeline antes de publicar:
+
+```bash
+python3 generic/.claude/scripts/check-skill-refs.py generic --skills-dir generic/skills --lock generic/skills-lock.json
+python3 generic/.claude/scripts/check-skill-refs.py projects/agent-board --skills-dir projects/agent-board/.claude/skills --lock generic/skills-lock.json
+```
 
 ## Rotinas
 
@@ -54,7 +93,7 @@ Os webhooks do Discord nunca ficam neste repositório. Na nuvem eles vão como v
 
 1. Crie `projects/<projeto>/` com o mesmo layout (`.claude/agents`, `.claude/commands`, `.claude/rules`).
 2. Copie o `install.sh` de um projeto existente.
-3. Quando um agent deixar de depender do projeto, mova-o para `generic/` e deixe em `projects/<projeto>/` só a versão especializada.
+3. Para partir do pipeline genérico, instale `generic/` num checkout, rode `/adapt-pipeline` e copie o resultado para `projects/<projeto>/`.
 
 ## O que não entra aqui
 
