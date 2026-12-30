@@ -24,6 +24,12 @@ ninguém no teclado**. Siga [`.claude/rules/board-mode.md`](../rules/board-mode.
 os passos abaixo, ela vence. Nesta etapa, em resumo:
 
 - Sem perguntas: gere sempre o roteiro de teste manual; rode e2e só se o ambiente tiver browser.
+- Rode só os testes que alcançam o que a branch mudou, uma vez, com o código pronto. Use o comando que o
+  repositório tiver para isso (ex.: `pnpm test:changed`) ou o filtro da ferramenta (`vitest related`,
+  `jest --findRelatedTests`, `turbo --affected`) contra `origin/<base>`. Vários cards dividem a mesma máquina,
+  e a suíte completa é do CI, que a roda na PR; rode-a aqui só se o repositório não tiver CI, ou se a branch
+  mudou lockfile ou configuração de build ou de teste. Diga no relatório o que ficou para o CI.
+- Valide no browser as telas e os fluxos que a branch toca, e não o produto inteiro.
 - Nunca reutilize uma porta ocupada: suba a sua própria pilha em portas livres e derrube só o que você subiu.
 - Teste relacionado falhando por defeito do código → `needs_rework`; por ambiente → `failed` com o motivo.
 - Mudança visual: envie ao board um print por tela tocada, claro e escuro, com `agent-board-upload`
@@ -83,9 +89,10 @@ conteúdo no prompt. Peça para, **na mesma execução**:
 - **Rodar os testes**:
   <!-- stack:begin test-setup -->
   descubra no `CLAUDE.md`, no `package.json` (ou `Makefile`, `pyproject.toml`, …) e no CI como rodar a
-  suíte de cada pacote afetado e a suíte completa. Rode inteira a suíte dos pacotes afetados quando ela for
-  pequena (filtre por arquivo só quando for grande) e **sempre** feche com a suíte completa que o build ou
-  o CI exige, que é o gate que se está antecipando. Se o diff tocou textos de interface ou criou código de
+  suíte de cada pacote e como filtrar pelos arquivos alterados. Rode só os testes que alcançam o que a
+  branch mudou (o comando do repositório para isso, ou `vitest related`, `jest --findRelatedTests`,
+  `pytest <arquivos>`), uma vez, com o código pronto. A suíte completa é do CI; rode-a aqui só se não houver
+  CI, ou se a branch mudou lockfile ou configuração de build ou de teste. Se o diff tocou textos de interface ou criou código de
   erro e o repositório tem uma checagem de cobertura disso, rode-a também. Mais o typecheck dos pacotes
   afetados, se a linguagem tiver. Se o orquestrador de tarefas tem cache, não o desligue: o número é o
   mesmo. Desligue só quando suspeitar de cache sujo, e diga no relatório por que suspeitou;

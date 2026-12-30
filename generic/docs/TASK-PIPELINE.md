@@ -42,7 +42,7 @@ deixou, sem depender da conversa.
 | `/analyze <nome-da-spec>` | PO + Tech Lead | **O argumento padrão é o nome de uma spec** (`/analyze order-history`). Também aceita descrição livre ou ID/link do ClickUp; vazio, oferece as specs aprovadas do backlog. Salva **o plano** em `analyze/plan.md` + inicializa o `STATE.md`. |
 | `/develop [slug? / --force]` | Desenvolvedor | Lê o plano e **implementa** o slice vertical, na ordem de camadas do repositório; smoke local; escreve `develop/handoff.md` declarando o instrumento de cada afirmação. Não cria branch nem commita. |
 | `/review [foco? / --force]` | Revisor | Revisa o diff contra [`review-checklist.md`](review-checklist.md) **por leitura** + gates estáticos, aplica correções, deixa a lista "Verificar no `/test`", **resolve a branch**, escreve `review/review.md`, **pede aprovação antes de commitar** e, ao final, pergunta se deve dar **push**. |
-| `/test [foco? / manual / --force]` | QA | Gera os critérios de aceite (§9.1) **E** roda os testes dos módulos afetados + a suíte completa do repositório; cria os testes que faltam; dirige o app com `agent-browser`. **Única etapa que executa o produto.** |
+| `/test [foco? / manual / --force]` | QA | Gera os critérios de aceite (§9.1) **E** roda os testes que alcançam o que a branch mudou (a suíte completa é do CI); cria os testes que faltam; dirige o app com `agent-browser`. **Única etapa que executa o produto.** |
 | `/observe [slug?]` | Observador *(opcional)* | Observação final de 2–3 parágrafos em linguagem de negócio, pronta para colar num card. Exige só o `/review`. |
 | `/mediate [PR?]` | Mediador de PR *(avulso)* | Triagem dos comentários de uma PR aberta → markdown de replies com status por item. **Independente** do pipeline. |
 | `/cycle [id? / --audit-only / --max-rounds N]` | Orquestrador do ciclo | Roda a linha inteira — `/spec --sync` → `/analyze` → `/develop` → `/review` → `/test` — **sem parar para perguntar**, acumulando as decisões para um relatório final. Para quando você **não vai acompanhar**. Decisões permanentes em [`.claude/cycle-policy.md`](../.claude/cycle-policy.md). |
@@ -271,7 +271,7 @@ Depois, **cada subtarefa roda o pipeline completo**: `/develop <subtask> → /re
      app/feat/order-history, propõe os commits e commita bloco a bloco após sua aprovação;
      no fim pergunta se deve dar push; review=done.
 4. /test
-   → gera critérios (§9.1), roda os testes dos módulos afetados + a suíte completa, cria os testes que
+   → gera critérios (§9.1), roda os testes do que a branch mudou, cria os testes que
      faltam, dirige o app e salva os prints em test/e2e/; test=done.
 5. /observe            (opcional)
    → observação de negócio pronta para colar no card.
