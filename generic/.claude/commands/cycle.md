@@ -187,11 +187,11 @@ Duas instruções que só existem no modo loop:
 
 ## Passo 5 — `/test`, e o vai-e-volta que fecha o loop
 
-Acione o **`analista-qa`**: critérios de aceite no formato §9.1, testes dos pacotes afetados + a suíte
-completa, criação dos testes que faltam, e validação executável dirigindo o app.
+Acione o **`analista-qa`**: critérios de aceite no formato §9.1, só os testes que alcançam o que a branch
+mudou (a suíte completa é do CI), criação dos testes que faltam, e validação executável dirigindo o app.
 
 <!-- stack:begin test-setup -->
-Os comandos de teste (por pacote e da suíte completa que o build ou o CI exige) saem do `CLAUDE.md`, do
+Os comandos de teste (por pacote e por arquivo alterado) saem do `CLAUDE.md`, do
 `package.json` (ou `Makefile`, `pyproject.toml`, …) e do CI.
 <!-- stack:end test-setup -->
 
